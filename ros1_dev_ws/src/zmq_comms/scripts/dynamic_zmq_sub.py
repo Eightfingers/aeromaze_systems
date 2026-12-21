@@ -25,6 +25,11 @@ class ZMQCommsClient():
         self.str_start_ip = os.environ['START_IP']
         self.ground_station_ip = os.environ['GROUND_STATION_IP']
 
+        self.goal_port = os.environ['GOAL_PORT']
+        self.odom_port = os.environ['ODOM_PORT']
+        self.detection_port = os.environ['DETECTION_PORT']
+        self.health_port = os.environ['HEALTH_PORT']
+
         print("Loading configuration from environment variables...")
         try:
             self.num_drones = int(os.environ['NUM_DRONES'])
@@ -80,17 +85,15 @@ class ZMQCommsClient():
         self.poller = zmq.Poller()
         #  Connect to Central Computer for goal poses and network health status
         self.goal_sub_socket = self.context.socket(zmq.SUB)
-        self.central_computer_address = "tcp://{}:5555".format(self.ground_station_ip)
+        self.central_computer_address = "tcp://{}:{}".format(self.ground_station_ip, self.goal_port)
         print("Listening to central computer at: " + self.central_computer_address)
         self.goal_sub_socket.connect(self.central_computer_address)
-        # self.goal_sub_socket.connect("tcp://localhost:5555")
         self.goal_sub_socket.setsockopt_string(zmq.SUBSCRIBE, "GoalPose")
         self.zmq_sockets_map[self.goal_sub_socket] = 1000 # The goal publisher key-value pair dictionary! used later on to identify which socket is being polled in
         self.poller.register(self.goal_sub_socket, zmq.POLLIN)
 
         self.network_health_socket = self.context.socket(zmq.ROUTER)
-        # self.network_health_socket.connect("tcp://{}:5556".format(self.ground_station_ip))
-        self.network_health_socket.bind("tcp://*:5556")
+        self.network_health_socket.bind("tcp://*:{}".format(self.health_port))
         self.zmq_sockets_map[self.network_health_socket] = 1001 # the network health key-value pair dictionary!
         self.poller.register(self.network_health_socket, zmq.POLLIN)
 
@@ -102,7 +105,7 @@ class ZMQCommsClient():
             agent_sub_socket.setsockopt(zmq.LINGER, 0)
             agent_sub_socket.setsockopt_string(zmq.SUBSCRIBE, f"Odometry")
             agent_sub_socket.setsockopt_string(zmq.SUBSCRIBE, f"Offset")
-            agent_sub_socket.connect(f"tcp://{str_current_ip}:5555")
+            agent_sub_socket.connect(f"tcp://{str_current_ip}:{self.odom_port}")
             self.zmq_sockets_map[agent_sub_socket] = i
             self.poller.register(agent_sub_socket, zmq.POLLIN)
             print(f"ZMQ sub socket for tcp://{str_current_ip}:5555 is established")

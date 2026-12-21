@@ -16,7 +16,13 @@ class ZMQCommsServer:
         rospy.on_shutdown(self.shutdown_node)
 
         self.agent_id = (os.environ['AGENT_ID'])
-        print("Loading offsets from environment variables...")
+
+        self.goal_port = os.environ['GOAL_PORT']
+        self.odom_port = os.environ['ODOM_PORT']
+        self.detection_port = os.environ['DETECTION_PORT']
+        self.health_port = os.environ['HEALTH_PORT']
+
+        print("Loading environment variables...")
         try:
             self.x_offset = float(os.environ['X_OFFSET'])
             self.y_offset = float(os.environ['Y_OFFSET'])
@@ -42,7 +48,7 @@ class ZMQCommsServer:
         # ZeroMQ setup
         self.context = zmq.Context()
         self.pub_socket = self.context.socket(zmq.PUB)
-        self.pub_socket.bind("tcp://*:5555")  # Publisher binds to port 5555
+        self.pub_socket.bind("tcp://*:{}".format(self.odom_port))  # Publisher binds to port 5555
         rospy.loginfo("Local socket is ready!")
 
     def pose_callback(self, msg):

@@ -3,7 +3,7 @@
 import zmq
 from geometry_msgs.msg import PoseStamped
 from std_msgs.msg import String
-import io
+import os
 import time
 
 # Run this script to publish setpoints to all drones on the Ground Control Computer!!!
@@ -26,6 +26,11 @@ class NetworkHealth:
         self.context = zmq.Context()
         self.poller = zmq.Poller()
         self.polling = True
+
+        self.goal_port = os.environ['GOAL_PORT']
+        self.odom_port = os.environ['ODOM_PORT']
+        self.detection_port = os.environ['DETECTION_PORT']
+        self.health_port = os.environ['HEALTH_PORT']
 
         self.str_start_ip = "192.168.65.206"
         self.num_drones = 10

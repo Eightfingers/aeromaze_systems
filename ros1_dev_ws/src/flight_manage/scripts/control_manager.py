@@ -188,7 +188,8 @@ class AgentStateManager:
                     # update once to fix it in this taking off state
                     self.hover_position_msg.position.x = self.agent_pose.pose.position.x
                     self.hover_position_msg.position.y = self.agent_pose.pose.position.y
-                    self.hover_position_msg.position.z = TAKEOFF_HEIGHT
+                    # self.hover_position_msg.position.z = TAKEOFF_HEIGHT
+                    self.hover_position_msg.position.z = self.agent_pose.pose.position.z
                     self.fix_hover_position_flag = False
                 else:
                     rospy.loginfo("/mavros/local_position/pose has no publisher yet!")
@@ -219,7 +220,7 @@ class AgentStateManager:
                 )
 
                 if (self.recent_command_flag):
-                    self.input_commands.position.z = TAKEOFF_HEIGHT
+                    # self.input_commands.position.z = TAKEOFF_HEIGHT
                     self.setpoint_pub.publish(self.input_commands)
                 else:
                     self.agent_state = AGENT_STATES.HOVERING 

@@ -5,6 +5,7 @@ from geometry_msgs.msg import PoseStamped
 from std_msgs.msg import String
 import io
 import time
+import os 
 
 # Run this script to publish setpoints to all drones on the Ground Control Computer!!!
 
@@ -23,17 +24,22 @@ import time
 class PosePublisher:
     def __init__(self):
         # ZeroMQ setup
+        self.goal_port = os.environ['GOAL_PORT']
+        self.odom_port = os.environ['ODOM_PORT']
+        self.detection_port = os.environ['DETECTION_PORT']
+        self.health_port = os.environ['HEALTH_PORT']
+
         self.context = zmq.Context()
         self.socket = self.context.socket(zmq.PUB)
-        self.socket.bind("tcp://*:5555")  # Publisher binds to port 5555
-        print("ZMQ setup ready")
+        self.socket.bind("tcp://*:{}".format(self.goal_port))  # Publisher binds to port 5555
+        print("ZMQ pub setup ready")
     
     # "2" for take off, "6" to land
     def pub_agent_state(self, data="2"):
         # Create a BytesIO buffer for serialization
         buffer = io.BytesIO()
         msg = String()
-        msg.data = data 
+        msg.data = data
 
         # Serialize the message into the buffer
         msg.serialize(buffer)
