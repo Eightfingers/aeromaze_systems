@@ -57,8 +57,8 @@ class PosePublisher:
 
 if __name__ == "__main__":
     node = PosePublisher()
-    node.pub_agent_state("2")
+    node.pub_agent_state("6")
     time.sleep(1)
-    node.pub_agent_state("2")
+    node.pub_agent_state("6")
     time.sleep(1)
     node.shutdown_node()
